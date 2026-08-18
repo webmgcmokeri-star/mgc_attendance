@@ -34,7 +34,7 @@
         .hour-btn.absent { background: #e74c3c; }
         #loading { display: none; margin: 10px 0; font-weight: bold; color: #f1c40f; }
         .absent-dates-list { text-align: left; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; max-height: 150px; overflow-y: auto;}
-        .info-badge { background: rgba(255,255,255,0.1); padding: 8px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 10px; color: #f1c40f; text-align: left; }
+        .info-badge { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; font-size: 0.95rem; margin: 10px 0; color: #f1c40f; text-align: left; }
     </style>
 </head>
 <body>
@@ -62,22 +62,23 @@
 
     <!-- Attendance Section -->
     <div id="attendance-view" class="glass-card">
-        <h2>Smart Attendance</h2>
+        <h2>Smart Attendance Portal</h2>
+        
         <select id="course-select">
             <option value="Minor 1">Minor 1</option>
             <option value="Minor 2">Minor 2</option>
             <option value="MDC">MDC</option>
         </select>
         
-        <label style="text-align:left; display:block; font-size:0.9rem; opacity:0.8;">Select Date:</label>
+        <label style="text-align:left; display:block; font-size:0.9rem; opacity:0.8; margin-top:10px;">Select Class Date:</label>
         <input type="date" id="attendance-date" onchange="handleDateChange()">
         
-        <div id="auto-info" class="info-badge">📅 Pick a date to automatically determine month, day, and column.</div>
+        <div id="auto-info" class="info-badge">📅 Pick a date above to automatically load the correct month sheet.</div>
 
         <button onclick="fetchStudents()">Load Students</button>
         
         <div id="students-list" style="margin-top: 20px;"></div>
-        <button id="submit-btn" style="display:none; margin-top: 20px;" onclick="submitAttendance()">Submit Absentees</button>
+        <button id="submit-btn" style="display:none; margin-top: 20px;" onclick="submitAttendance()">Submit Attendance</button>
     </div>
 
     <!-- Dashboard Section -->
@@ -112,10 +113,8 @@
     let currentToken = sessionStorage.getItem('mgc_token');
     let currentStudents = [];
     let absenteesList = [];
-    let calculatedMonth = "";
-    let calculatedStartCol = 3;
+    let selectedMonthName = "";
 
-    // Set default date to today
     window.onload = function() {
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('attendance-date').value = today;
@@ -132,20 +131,13 @@
         if(!dateVal) return;
 
         const dateObj = new Date(dateVal);
-        const months = ["August 2026", "September 2026", "October 2026", "November 2026"];
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         
-        const monthStr = monthNames[dateObj.getMonth()] + " " + dateObj.getFullYear();
-        calculatedMonth = monthStr;
-
-        // Day of month (1st = day 1 -> Column 3)
-        const dayOfMonth = dateObj.getDate();
-        calculatedStartCol = 2 + dayOfMonth; // Day 1 = Col 3, Day 2 = Col 4, etc.
-
+        selectedMonthName = monthNames[dateObj.getMonth()] + " " + dateObj.getFullYear();
         const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
         const dayName = daysOfWeek[dateObj.getDay()];
 
-        document.getElementById('auto-info').innerHTML = `📌 <b>Target Sheet:</b> ${calculatedMonth} | <b>Day:</b> ${dayName} (Col ${calculatedStartCol})`;
+        document.getElementById('auto-info').innerHTML = `📌 <b>Target Sheet:</b> ${selectedMonthName} | <b>Day:</b> ${dayName}`;
     }
 
     function showLoading(show) { document.getElementById('loading').style.display = show ? 'block' : 'none'; }
@@ -187,12 +179,12 @@
 
     function fetchStudents() {
         const course = document.getElementById('course-select').value;
-        if(!calculatedMonth) { alert("Please pick a valid date first."); return; }
+        if(!selectedMonthName) { alert("Please pick a valid date first."); return; }
         
         showLoading(true);
         fetch(WEB_APP_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "getStudents", token: currentToken, course: course, month: calculatedMonth })
+            body: JSON.stringify({ action: "getStudents", token: currentToken, course: course, month: selectedMonthName })
         })
         .then(res => res.json())
         .then(res => {
@@ -200,7 +192,7 @@
             if(res.success) {
                 currentStudents = res.students;
                 absenteesList = [];
-                let html = '<p style="color:#f1c40f; font-size:0.9rem;">Tap hour to mark ABSENT. Everyone else is marked PRESENT by default.</p>';
+                let html = '<p style="color:#f1c40f; font-size:0.9rem;">Everyone is marked PRESENT by default. Tap any hour button to mark a student <b>ABSENT</b> for that hour.</p>';
                 currentStudents.forEach(s => {
                     html += `<div class="student-row">
                         <div class="student-header"><span>${s.id}. ${s.name}</span></div>
@@ -236,17 +228,19 @@
 
     function submitAttendance() {
         const course = document.getElementById('course-select').value;
-        showLoading(true);
+        const targetDate = document.getElementById('attendance-date').value;
+        if(!targetDate) return alert("Please select a date.");
 
+        showLoading(true);
         fetch(WEB_APP_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "markAttendance", token: currentToken, course: course, month: calculatedMonth, startCol: calculatedStartCol, absentees: absenteesList })
+            body: JSON.stringify({ action: "markAttendance", token: currentToken, course: course, month: selectedMonthName, targetDate: targetDate, absentees: absenteesList })
         })
         .then(res => res.json())
         .then(res => {
             showLoading(false);
             if(res.success) { 
-                alert("Attendance Saved Automatically!"); 
+                alert("Attendance Saved Successfully!"); 
                 document.getElementById('students-list').innerHTML=''; 
                 document.getElementById('submit-btn').style.display='none'; 
             } else { 
