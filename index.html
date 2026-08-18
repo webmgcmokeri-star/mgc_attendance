@@ -1,234 +1,300 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Govt College Mokeri - Attendance Portal</title>
-    <!-- Modern Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Govt College Mokeri - Attendance Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #4338ca; 
+      --secondary: #0f766e; 
+      --success: #059669; 
+      --danger: #ef4444;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --glass-bg: rgba(255, 255, 255, 0.5);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --glass-highlight: rgba(255, 255, 255, 0.8);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 3rem 1rem;
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 2.5rem;
+      border-radius: 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      width: 100%;
+      max-width: 750px;
+      border: 1px solid var(--glass-border);
+      position: relative;
+    }
+
+    .mobile-note {
+      display: none;
+      background: rgba(255,255,255,0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .text-center { text-align: center; }
+
+    .college-logo { 
+      max-width: 100%; 
+      height: auto; 
+      margin-bottom: 1rem; 
+      border-radius: 16px; 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
     
-    <style>
-        :root {
-          --primary: #4338ca; 
-          --secondary: #0f766e; 
-          --success: #059669; 
-          --danger: #ef4444;
-          --text-main: #1e293b;
-          --text-muted: #475569;
-          --glass-bg: rgba(255, 255, 255, 0.5);
-          --glass-border: rgba(255, 255, 255, 0.6);
-          --glass-highlight: rgba(255, 255, 255, 0.8);
-        }
+    .sub-title { font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+    p.subtitle { color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem; }
+    .hidden { display: none !important; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+    .view-section {
+      animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
 
-        body {
-          font-family: 'Inter', sans-serif;
-          background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-          background-attachment: fixed;
-          color: var(--text-main);
-          display: flex;
-          justify-content: center;
-          align-items: flex-start;
-          padding: 3rem 1rem;
-          min-height: 100vh;
-          line-height: 1.5;
-        }
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(15px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
-        .container {
-          background: rgba(255, 255, 255, 0.65);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          padding: 2.5rem;
-          border-radius: 24px;
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-          width: 100%;
-          max-width: 750px;
-          border: 1px solid var(--glass-border);
-          position: relative;
-        }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    
+    .dashboard-card { 
+      background: rgba(255, 255, 255, 0.4); 
+      border: 1px solid var(--glass-border); 
+      border-radius: 16px; 
+      padding: 1.5rem; 
+      text-align: left;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .dashboard-card h3 { font-size: 1.15rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; color: var(--primary); }
 
-        .text-center { text-align: center; }
-        .sub-title { font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin-bottom: 1.5rem; letter-spacing: -0.02em; }
-        .hidden { display: none !important; }
+    .form-group { margin-bottom: 1.25rem; text-align: left; }
+    label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-main); }
+    
+    select, input[type="text"], input[type="password"], input[type="date"] {
+      width: 100%; padding: 0.85rem 1rem; 
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--glass-border); 
+      border-radius: 12px;
+      font-size: 0.95rem; color: var(--text-main); 
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      appearance: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.02);
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.75rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em;
+      outline: none;
+    }
+    input[type="text"], input[type="password"], input[type="date"] {
+      background-image: none;
+    }
+    select:focus, input:focus { 
+      border-color: rgba(67, 56, 202, 0.5); 
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.15), inset 0 2px 4px rgba(255,255,255,0.4); 
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
 
-        .view-section {
-          animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+    .btn {
+      background: rgba(255, 255, 255, 0.4);
+      color: var(--primary); 
+      border: 1px solid var(--glass-highlight);
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px; 
+      cursor: pointer; 
+      width: 100%; 
+      font-size: 0.95rem; 
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+      display: inline-flex; 
+      align-items: center; 
+      justify-content: center;
+      gap: 0.5rem; 
+      text-decoration: none; 
+      margin-top: 0.75rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .btn:hover { 
+      background: rgba(255, 255, 255, 0.7); 
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .btn-secondary { background: rgba(255, 255, 255, 0.2); color: var(--text-main); margin-top: 1.5rem; }
 
-        @keyframes slideUpFade {
-          0% { opacity: 0; transform: translateY(15px) scale(0.98); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
+    .student-row { 
+      background: rgba(255, 255, 255, 0.4); 
+      border: 1px solid var(--glass-border);
+      padding: 1rem; border-radius: 12px; margin-bottom: 10px; text-align: left;
+      backdrop-filter: blur(10px);
+    }
+    .student-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; }
+    .hour-toggles { display: flex; gap: 6px; }
+    .hour-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); cursor: pointer; font-size: 0.8rem; font-weight: 600; background: rgba(5, 150, 105, 0.15); color: #065f46; transition: all 0.2s; width: auto; }
+    .hour-btn.absent { background: rgba(239, 68, 68, 0.2); color: #991b1b; border-color: rgba(239, 68, 68, 0.4); }
 
-        .form-group { margin-bottom: 1.25rem; text-align: left; }
-        label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-main); }
-        
-        select, input[type="text"], input[type="password"], input[type="date"] {
-          width: 100%; padding: 0.85rem 1rem; 
-          background: rgba(255, 255, 255, 0.5);
-          border: 1px solid var(--glass-border); 
-          border-radius: 12px;
-          font-size: 0.95rem; color: var(--text-main); 
-          transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 2px 5px rgba(0,0,0,0.02);
-          outline: none;
-        }
-        select:focus, input:focus { 
-          border-color: rgba(67, 56, 202, 0.5); 
-          background: rgba(255, 255, 255, 0.7);
-          box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.15), inset 0 2px 4px rgba(255,255,255,0.4); 
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+    .absent-dates-list { text-align: left; background: rgba(255,255,255,0.4); padding: 12px; border-radius: 12px; max-height: 150px; overflow-y: auto; border: 1px solid var(--glass-border); }
+    
+    #loading { display: none; font-weight: 600; color: var(--primary); margin: 1rem 0; text-align: center; }
 
-        .btn {
-          background: rgba(255, 255, 255, 0.4);
-          color: var(--primary); 
-          border: 1px solid var(--glass-highlight);
-          padding: 0.85rem 1.5rem;
-          border-radius: 12px; 
-          cursor: pointer; 
-          width: 100%; 
-          font-size: 0.95rem; 
-          font-weight: 600;
-          transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
-          display: inline-flex; 
-          align-items: center; 
-          justify-content: center;
-          gap: 0.5rem; 
-          text-decoration: none; 
-          margin-top: 0.75rem;
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          box-shadow: 0 4px 6px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255, 255, 255, 1);
-        }
-        .btn:hover { 
-          background: rgba(255, 255, 255, 0.7); 
-          transform: translateY(-2px) scale(1.02);
-          box-shadow: 0 6px 12px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255, 255, 255, 1);
-        }
-        .btn-secondary { background: rgba(255, 255, 255, 0.2); color: var(--text-main); margin-top: 1.5rem; }
-
-        .student-row { 
-          background: rgba(255, 255, 255, 0.4); 
-          border: 1px solid var(--glass-border);
-          padding: 1rem; border-radius: 12px; margin-bottom: 10px; text-align: left;
-          backdrop-filter: blur(10px);
-        }
-        .student-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; }
-        .hour-toggles { display: flex; gap: 6px; }
-        .hour-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); cursor: pointer; font-size: 0.8rem; font-weight: 600; background: rgba(5, 150, 105, 0.15); color: #065f46; transition: all 0.2s; }
-        .hour-btn.absent { background: rgba(239, 68, 68, 0.2); color: #991b1b; border-color: rgba(239, 68, 68, 0.4); }
-
-        .absent-dates-list { text-align: left; background: rgba(255,255,255,0.4); padding: 12px; border-radius: 12px; max-height: 150px; overflow-y: auto; border: 1px solid var(--glass-border); }
-        
-        #loading { display: none; font-weight: 600; color: var(--primary); margin: 1rem 0; text-align: center; }
-
-        @media (max-width: 650px) { body { padding: 1.5rem 0.75rem; } .container { padding: 1.5rem; } }
-    </style>
+    @media (max-width: 650px) { 
+      .dashboard-grid { grid-template-columns: 1fr; } 
+      .mobile-note { display: block; }
+      body { padding: 1.5rem 0.75rem; } 
+      .container { padding: 1.5rem; border-radius: 20px; } 
+    }
+  </style>
 </head>
 <body>
 
-<div class="container">
+  <div class="container">
+    
+    <div class="mobile-note" id="mobileNote">
+      💡 Tip: Rotate your phone or use Desktop Mode for the best view.
+    </div>
+
+    <div class="text-center" style="margin-bottom: 1.5rem;">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcScoEzZcdsaU7Am1BQE4DBtHjFEv7lptyk-zZJBC0Lzs1-qRDGqKX29fNRy&s=10" alt="Government College Mokeri Logo" class="college-logo" style="max-width:80px;">
+      <h2 class="sub-title">Attendance Management Portal</h2>
+      <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.05); margin-bottom: 1.5rem;">
+    </div>
+
     <div id="loading">Processing... Please wait.</div>
 
     <!-- Login View -->
     <div id="login-view" class="view-section">
-        <div class="text-center">
-            <h2 class="sub-title">Secure Portal Login</h2>
-        </div>
-        <div class="form-group">
-            <label>Username</label>
-            <input type="text" id="username" placeholder="Enter username">
-        </div>
-        <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="password" placeholder="Enter password">
-        </div>
-        <button class="btn" onclick="login()">Login</button>
+      <p class="subtitle text-center">Please enter your credentials to access the portal.</p>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password">
+      </div>
+      <button class="btn" onclick="login()">Login</button>
     </div>
 
     <!-- Navigation / Dashboard View -->
     <div id="nav-view" class="hidden view-section">
-        <div class="text-center">
-            <h2 class="sub-title">Attendance & Dashboard</h2>
+      <p class="subtitle text-center">Select an option below to manage attendance or view records.</p>
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <h3>Take Attendance</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Mark absentees by date and hours.</p>
+          <button class="btn" onclick="switchView('attendance-view')">Open Portal</button>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
-            <button class="btn" onclick="switchView('attendance-view')">Take Attendance</button>
-            <button class="btn" onclick="switchView('dashboard-view')">Check Student</button>
+        <div class="dashboard-card">
+          <h3>Check Status</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">View student percentage and absent dates.</p>
+          <button class="btn" onclick="switchView('dashboard-view')">Open Dashboard</button>
         </div>
-        <button class="btn btn-secondary" onclick="logout()">Logout</button>
+      </div>
+      <button class="btn btn-secondary" onclick="logout()">Logout</button>
     </div>
 
     <!-- Attendance Section -->
     <div id="attendance-view" class="hidden view-section">
-        <div class="text-center"><h2 class="sub-title">Mark Absentees</h2></div>
-        
-        <div class="form-group">
-            <label>Select Course</label>
-            <select id="course-select">
-                <option value="Minor 1">Minor 1</option>
-                <option value="Minor 2">Minor 2</option>
-                <option value="MDC">MDC</option>
-            </select>
-        </div>
+      <div class="text-center"><h3 class="sub-title" style="margin-bottom:1rem;">Mark Absentees</h3></div>
+      
+      <div class="form-group">
+        <label>Select Course</label>
+        <select id="course-select">
+          <option value="Minor 1">Minor 1</option>
+          <option value="Minor 2">Minor 2</option>
+          <option value="MDC">MDC</option>
+        </select>
+      </div>
 
-        <div class="form-group">
-            <label>Select Date</label>
-            <input type="date" id="attendance-date" onchange="handleDateChange()">
-        </div>
+      <div class="form-group">
+        <label>Select Date</label>
+        <input type="date" id="attendance-date" onchange="handleDateChange()">
+      </div>
 
-        <button class="btn" onclick="fetchStudents()">Load Students</button>
-        
-        <div id="students-list" style="margin-top: 20px;"></div>
-        <button id="submit-btn" class="btn hidden" style="background: rgba(5, 150, 105, 0.2); color: #065f46; border-color: rgba(5, 150, 105, 0.4);" onclick="submitAttendance()">Submit Absentees</button>
-        <button class="btn btn-secondary" onclick="switchView('nav-view')">Back to Menu</button>
+      <button class="btn" onclick="fetchStudents()">Load Students</button>
+      
+      <div id="students-list" style="margin-top: 20px;"></div>
+      <button id="submit-btn" class="btn hidden" style="background: rgba(5, 150, 105, 0.2); color: #065f46; border-color: rgba(5, 150, 105, 0.4);" onclick="submitAttendance()">Submit Absentees</button>
+      <button class="btn btn-secondary" onclick="switchView('nav-view')">Back to Dashboard</button>
     </div>
 
     <!-- Student Dashboard Section -->
     <div id="dashboard-view" class="hidden view-section">
-        <div class="text-center"><h2 class="sub-title">Student Attendance Status</h2></div>
-        
-        <div class="form-group">
-            <label>Select Course</label>
-            <select id="dash-course">
-                <option value="Minor 1">Minor 1</option>
-                <option value="Minor 2">Minor 2</option>
-                <option value="MDC">MDC</option>
-            </select>
-        </div>
+      <div class="text-center"><h3 class="sub-title" style="margin-bottom:1rem;">Student Attendance Status</h3></div>
+      
+      <div class="form-group">
+        <label>Select Course</label>
+        <select id="dash-course">
+          <option value="Minor 1">Minor 1</option>
+          <option value="Minor 2">Minor 2</option>
+          <option value="MDC">MDC</option>
+        </select>
+      </div>
 
-        <div class="form-group">
-            <label>Select Month Report</label>
-            <select id="dash-month">
-                <option value="August 2026">August 2026</option>
-                <option value="September 2026">September 2026</option>
-                <option value="October 2026">October 2026</option>
-                <option value="November 2026">November 2026</option>
-            </select>
-        </div>
+      <div class="form-group">
+        <label>Select Month Report</label>
+        <select id="dash-month">
+          <option value="August 2026">August 2026</option>
+          <option value="September 2026">September 2026</option>
+          <option value="October 2026">October 2026</option>
+          <option value="November 2026">November 2026</option>
+        </select>
+      </div>
 
-        <div class="form-group">
-            <label>Student Name</label>
-            <input type="text" id="search-student-name" placeholder="Enter exact student name">
-        </div>
+      <div class="form-group">
+        <label>Student Name</label>
+        <input type="text" id="search-student-name" placeholder="Enter exact student name">
+      </div>
 
-        <button class="btn" onclick="checkStudent()">Search Record</button>
-        
-        <div id="stats-container" class="hidden" style="margin-top: 20px; text-align: center;">
-            <h3 id="stat-name" style="margin-bottom: 5px;"></h3>
-            <h2 style="color:var(--primary); font-size: 2rem; margin-bottom: 10px;" id="stat-perc">0%</h2>
-            <p style="text-align: left; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Dates Absent:</p>
-            <div id="absent-dates" class="absent-dates-list"></div>
-        </div>
+      <button class="btn" onclick="checkStudent()">Search Record</button>
+      
+      <div id="stats-container" class="hidden" style="margin-top: 20px; text-align: center;">
+        <h3 id="stat-name" style="margin-bottom: 5px;"></h3>
+        <h2 style="color:var(--primary); font-size: 2rem; margin-bottom: 10px;" id="stat-perc">0%</h2>
+        <p style="text-align: left; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Dates Absent:</p>
+        <div id="absent-dates" class="absent-dates-list"></div>
+      </div>
 
-        <button class="btn btn-secondary" onclick="switchView('nav-view')">Back to Menu</button>
+      <button class="btn btn-secondary" onclick="switchView('nav-view')">Back to Dashboard</button>
     </div>
-</div>
 
-<script>
+  </div>
+
+  <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyIVwvJ2fvehvhwkeBF9VESfcYq70s03UQSl1v7-umL7APJVbadlLJhAXdv3Zv2af7QYA/exec";
 
     let currentToken = sessionStorage.getItem('mgc_token');
@@ -237,162 +303,162 @@
     let selectedMonthName = "";
 
     window.onload = function() {
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('attendance-date').value = today;
-        handleDateChange();
-        if(currentToken) {
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('nav-view').classList.remove('hidden');
-        }
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('attendance-date').value = today;
+      handleDateChange();
+      if(currentToken) {
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('nav-view').classList.remove('hidden');
+      }
     };
 
     function handleDateChange() {
-        const dateVal = document.getElementById('attendance-date').value;
-        if(!dateVal) return;
-        const dateObj = new Date(dateVal);
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        selectedMonthName = monthNames[dateObj.getMonth()] + " " + dateObj.getFullYear();
+      const dateVal = document.getElementById('attendance-date').value;
+      if(!dateVal) return;
+      const dateObj = new Date(dateVal);
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      selectedMonthName = monthNames[dateObj.getMonth()] + " " + dateObj.getFullYear();
     }
 
     function showLoading(show) { document.getElementById('loading').style.display = show ? 'block' : 'none'; }
     
     function switchView(viewId) {
-        ['login-view', 'nav-view', 'attendance-view', 'dashboard-view'].forEach(id => {
-            document.getElementById(id).classList.add('hidden');
-        });
-        document.getElementById(viewId).classList.remove('hidden');
+      ['login-view', 'nav-view', 'attendance-view', 'dashboard-view'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
     }
 
     function login() {
-        const u = document.getElementById('username').value;
-        const p = document.getElementById('password').value;
-        showLoading(true);
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      showLoading(true);
 
-        fetch(WEB_APP_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "login", username: u, password: p })
-        })
-        .then(res => res.json())
-        .then(res => {
-            showLoading(false);
-            if(res.success) { 
-                currentToken = res.token;
-                sessionStorage.setItem('mgc_token', currentToken);
-                switchView('nav-view');
-            } else { alert(res.message); }
-        })
-        .catch(err => { showLoading(false); alert("Connection error: " + err); });
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "login", username: u, password: p })
+      })
+      .then(res => res.json())
+      .then(res => {
+        showLoading(false);
+        if(res.success) { 
+          currentToken = res.token;
+          sessionStorage.setItem('mgc_token', currentToken);
+          switchView('nav-view');
+        } else { alert(res.message); }
+      })
+      .catch(err => { showLoading(false); alert("Connection error: " + err); });
     }
 
     function logout() {
-        sessionStorage.removeItem('mgc_token');
-        currentToken = null;
-        switchView('login-view');
+      sessionStorage.removeItem('mgc_token');
+      currentToken = null;
+      switchView('login-view');
     }
 
     function fetchStudents() {
-        const course = document.getElementById('course-select').value;
-        if(!selectedMonthName) { alert("Please pick a valid date first."); return; }
-        
-        showLoading(true);
-        fetch(WEB_APP_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "getStudents", token: currentToken, course: course, month: selectedMonthName })
-        })
-        .then(res => res.json())
-        .then(res => {
-            showLoading(false);
-            if(res.success) {
-                currentStudents = res.students;
-                absenteesList = [];
-                let html = '<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Everyone is marked Present by default. Tap hour buttons to mark <b>Absent</b>.</p>';
-                currentStudents.forEach(s => {
-                    html += `<div class="student-row">
-                        <div class="student-header"><span>${s.id}. ${s.name}</span></div>
-                        <div class="hour-toggles">
-                            <button class="hour-btn" id="btn-${s.row}-1" onclick="toggleHour(${s.row}, 1)">H1</button>
-                            <button class="hour-btn" id="btn-${s.row}-2" onclick="toggleHour(${s.row}, 2)">H2</button>
-                            <button class="hour-btn" id="btn-${s.row}-3" onclick="toggleHour(${s.row}, 3)">H3</button>
-                            <button class="hour-btn" id="btn-${s.row}-4" onclick="toggleHour(${s.row}, 4)">H4</button>
-                            <button class="hour-btn" id="btn-${s.row}-5" onclick="toggleHour(${s.row}, 5)">H5</button>
-                        </div>
-                    </div>`;
-                });
-                document.getElementById('students-list').innerHTML = html;
-                document.getElementById('submit-btn').classList.remove('hidden');
-            } else { 
-                alert(res.message); 
-                if(res.message.includes('Unauthorized')) logout();
-            }
-        });
+      const course = document.getElementById('course-select').value;
+      if(!selectedMonthName) { alert("Please pick a valid date first."); return; }
+      
+      showLoading(true);
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getStudents", token: currentToken, course: course, month: selectedMonthName })
+      })
+      .then(res => res.json())
+      .then(res => {
+        showLoading(false);
+        if(res.success) {
+          currentStudents = res.students;
+          absenteesList = [];
+          let html = '<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Everyone is marked Present by default. Tap hour buttons to mark <b>Absent</b>.</p>';
+          currentStudents.forEach(s => {
+            html += `<div class="student-row">
+              <div class="student-header"><span>${s.id}. ${s.name}</span></div>
+              <div class="hour-toggles">
+                <button class="hour-btn" id="btn-${s.row}-1" onclick="toggleHour(${s.row}, 1)">H1</button>
+                <button class="hour-btn" id="btn-${s.row}-2" onclick="toggleHour(${s.row}, 2)">H2</button>
+                <button class="hour-btn" id="btn-${s.row}-3" onclick="toggleHour(${s.row}, 3)">H3</button>
+                <button class="hour-btn" id="btn-${s.row}-4" onclick="toggleHour(${s.row}, 4)">H4</button>
+                <button class="hour-btn" id="btn-${s.row}-5" onclick="toggleHour(${s.row}, 5)">H5</button>
+              </div>
+            </div>`;
+          });
+          document.getElementById('students-list').innerHTML = html;
+          document.getElementById('submit-btn').classList.remove('hidden');
+        } else { 
+          alert(res.message); 
+          if(res.message.includes('Unauthorized')) logout();
+        }
+      });
     }
 
     function toggleHour(row, hour) {
-        const btn = document.getElementById(`btn-${row}-${hour}`);
-        const existsIndex = absenteesList.findIndex(a => a.row === row && a.hour === hour);
-        if(existsIndex > -1) {
-            absenteesList.splice(existsIndex, 1);
-            btn.classList.remove('absent');
-        } else {
-            absenteesList.push({row: row, hour: hour});
-            btn.classList.add('absent');
-        }
+      const btn = document.getElementById(`btn-${row}-${hour}`);
+      const existsIndex = absenteesList.findIndex(a => a.row === row && a.hour === hour);
+      if(existsIndex > -1) {
+        absenteesList.splice(existsIndex, 1);
+        btn.classList.remove('absent');
+      } else {
+        absenteesList.push({row: row, hour: hour});
+        btn.classList.add('absent');
+      }
     }
 
     function submitAttendance() {
-        const course = document.getElementById('course-select').value;
-        const targetDate = document.getElementById('attendance-date').value;
-        if(!targetDate) return alert("Please select a date.");
+      const course = document.getElementById('course-select').value;
+      const targetDate = document.getElementById('attendance-date').value;
+      if(!targetDate) return alert("Please select a date.");
 
-        showLoading(true);
-        fetch(WEB_APP_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "markAttendance", token: currentToken, course: course, month: selectedMonthName, targetDate: targetDate, absentees: absenteesList })
-        })
-        .then(res => res.json())
-        .then(res => {
-            showLoading(false);
-            if(res.success) { 
-                alert("Attendance Saved Successfully!"); 
-                document.getElementById('students-list').innerHTML=''; 
-                document.getElementById('submit-btn').classList.add('hidden'); 
-            } else { 
-                alert("Error: " + res.message); 
-                if(res.message.includes('Unauthorized')) logout();
-            }
-        });
+      showLoading(true);
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "markAttendance", token: currentToken, course: course, month: selectedMonthName, targetDate: targetDate, absentees: absenteesList })
+      })
+      .then(res => res.json())
+      .then(res => {
+        showLoading(false);
+        if(res.success) { 
+          alert("Attendance Saved Successfully!"); 
+          document.getElementById('students-list').innerHTML=''; 
+          document.getElementById('submit-btn').classList.add('hidden'); 
+        } else { 
+          alert("Error: " + res.message); 
+          if(res.message.includes('Unauthorized')) logout();
+        }
+      });
     }
 
     function checkStudent() {
-        const course = document.getElementById('dash-course').value;
-        const month = document.getElementById('dash-month').value;
-        const name = document.getElementById('search-student-name').value;
-        if(!name) return alert("Enter a student name.");
+      const course = document.getElementById('dash-course').value;
+      const month = document.getElementById('dash-month').value;
+      const name = document.getElementById('search-student-name').value;
+      if(!name) return alert("Enter a student name.");
 
-        showLoading(true);
-        fetch(WEB_APP_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "getAttendance", token: currentToken, course: course, month: month, name: name })
-        })
-        .then(res => res.json())
-        .then(res => {
-            showLoading(false);
-            if(res.success) {
-                document.getElementById('stat-name').innerText = name;
-                document.getElementById('stat-perc').innerText = res.data.attendance + '% Attendance';
-                
-                let datesHtml = res.data.absentDates.length > 0 
-                    ? res.data.absentDates.map(d => `<div style="padding:4px 0;">• ${d}</div>`).join('') 
-                    : '<div style="color:var(--success);">No absences found!</div>';
-                
-                document.getElementById('absent-dates').innerHTML = datesHtml;
-                document.getElementById('stats-container').classList.remove('hidden');
-            } else {
-                alert("Error: " + res.message);
-                if(res.message.includes('Unauthorized')) logout();
-            }
-        });
+      showLoading(true);
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getAttendance", token: currentToken, course: course, month: month, name: name })
+      })
+      .then(res => res.json())
+      .then(res => {
+        showLoading(false);
+        if(res.success) {
+          document.getElementById('stat-name').innerText = name;
+          document.getElementById('stat-perc').innerText = res.data.attendance + '% Attendance';
+          
+          let datesHtml = res.data.absentDates.length > 0 
+            ? res.data.absentDates.map(d => `<div style="padding:4px 0;">• ${d}</div>`).join('') 
+            : '<div style="color:var(--success);">No absences found!</div>';
+          
+          document.getElementById('absent-dates').innerHTML = datesHtml;
+          document.getElementById('stats-container').classList.remove('hidden');
+        } else {
+          alert("Error: " + res.message);
+          if(res.message.includes('Unauthorized')) logout();
+        }
+      });
     }
-</script>
+  </script>
 </body>
 </html>
