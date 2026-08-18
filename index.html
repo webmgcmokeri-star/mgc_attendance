@@ -22,6 +22,7 @@
         .active-view { display: block; }
         h1, h2 { text-shadow: 0 2px 10px rgba(0,0,0,0.2); margin-bottom: 1.5rem; }
         input, select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; font-size: 1rem; box-sizing: border-box; }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
         input::placeholder { color: rgba(255,255,255,0.6); } option { background: #2d3e8b; color: white; }
         button { background: linear-gradient(120deg, #3742fa, #f368e0); border: none; cursor: pointer; font-weight: bold; transition: transform 0.2s, box-shadow 0.2s; }
         button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
@@ -33,6 +34,7 @@
         .hour-btn.absent { background: #e74c3c; }
         #loading { display: none; margin: 10px 0; font-weight: bold; color: #f1c40f; }
         .absent-dates-list { text-align: left; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; max-height: 150px; overflow-y: auto;}
+        .info-badge { background: rgba(255,255,255,0.1); padding: 8px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 10px; color: #f1c40f; text-align: left; }
     </style>
 </head>
 <body>
@@ -58,28 +60,27 @@
         </div>
     </div>
 
-    <!-- Attendance V2 -->
+    <!-- Attendance Section -->
     <div id="attendance-view" class="glass-card">
-        <h2>Mark Absentees (V2)</h2>
+        <h2>Smart Attendance</h2>
         <select id="course-select">
             <option value="Minor 1">Minor 1</option>
             <option value="Minor 2">Minor 2</option>
             <option value="MDC">MDC</option>
         </select>
-        <select id="month-select">
-            <option value="August 2026">August 2026</option>
-            <option value="September 2026">September 2026</option>
-            <option value="October 2026">October 2026</option>
-            <option value="November 2026">November 2026</option>
-        </select>
-        <input type="number" id="start-col" placeholder="Starting Column Index (e.g., 3 for Day 1)" min="3">
+        
+        <label style="text-align:left; display:block; font-size:0.9rem; opacity:0.8;">Select Date:</label>
+        <input type="date" id="attendance-date" onchange="handleDateChange()">
+        
+        <div id="auto-info" class="info-badge">📅 Pick a date to automatically determine month, day, and column.</div>
+
         <button onclick="fetchStudents()">Load Students</button>
         
         <div id="students-list" style="margin-top: 20px;"></div>
         <button id="submit-btn" style="display:none; margin-top: 20px;" onclick="submitAttendance()">Submit Absentees</button>
     </div>
 
-    <!-- Dashboard V2 -->
+    <!-- Dashboard Section -->
     <div id="dashboard-view" class="glass-card">
         <h2>Student Status</h2>
         <select id="dash-course">
@@ -111,11 +112,40 @@
     let currentToken = sessionStorage.getItem('mgc_token');
     let currentStudents = [];
     let absenteesList = [];
+    let calculatedMonth = "";
+    let calculatedStartCol = 3;
 
-    if(currentToken) {
-        document.getElementById('login-view').classList.remove('active-view');
-        document.getElementById('nav-view').style.display = 'block';
-        document.getElementById('attendance-view').classList.add('active-view');
+    // Set default date to today
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('attendance-date').value = today;
+        handleDateChange();
+        if(currentToken) {
+            document.getElementById('login-view').classList.remove('active-view');
+            document.getElementById('nav-view').style.display = 'block';
+            document.getElementById('attendance-view').classList.add('active-view');
+        }
+    };
+
+    function handleDateChange() {
+        const dateVal = document.getElementById('attendance-date').value;
+        if(!dateVal) return;
+
+        const dateObj = new Date(dateVal);
+        const months = ["August 2026", "September 2026", "October 2026", "November 2026"];
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        
+        const monthStr = monthNames[dateObj.getMonth()] + " " + dateObj.getFullYear();
+        calculatedMonth = monthStr;
+
+        // Day of month (1st = day 1 -> Column 3)
+        const dayOfMonth = dateObj.getDate();
+        calculatedStartCol = 2 + dayOfMonth; // Day 1 = Col 3, Day 2 = Col 4, etc.
+
+        const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const dayName = daysOfWeek[dateObj.getDay()];
+
+        document.getElementById('auto-info').innerHTML = `📌 <b>Target Sheet:</b> ${calculatedMonth} | <b>Day:</b> ${dayName} (Col ${calculatedStartCol})`;
     }
 
     function showLoading(show) { document.getElementById('loading').style.display = show ? 'block' : 'none'; }
@@ -143,14 +173,9 @@
                 document.getElementById('login-view').classList.remove('active-view');
                 document.getElementById('nav-view').style.display = 'block';
                 switchView('attendance-view');
-            } else { 
-                alert(res.message); 
-            }
+            } else { alert(res.message); }
         })
-        .catch(err => {
-            showLoading(false);
-            alert("Connection error: " + err);
-        });
+        .catch(err => { showLoading(false); alert("Connection error: " + err); });
     }
 
     function logout() {
@@ -162,12 +187,12 @@
 
     function fetchStudents() {
         const course = document.getElementById('course-select').value;
-        const month = document.getElementById('month-select').value;
+        if(!calculatedMonth) { alert("Please pick a valid date first."); return; }
+        
         showLoading(true);
-
         fetch(WEB_APP_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "getStudents", token: currentToken, course: course, month: month })
+            body: JSON.stringify({ action: "getStudents", token: currentToken, course: course, month: calculatedMonth })
         })
         .then(res => res.json())
         .then(res => {
@@ -211,20 +236,17 @@
 
     function submitAttendance() {
         const course = document.getElementById('course-select').value;
-        const month = document.getElementById('month-select').value;
-        const startCol = document.getElementById('start-col').value;
-        if(!startCol) return alert("Please enter the starting column index.");
-
         showLoading(true);
+
         fetch(WEB_APP_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "markAttendance", token: currentToken, course: course, month: month, startCol: startCol, absentees: absenteesList })
+            body: JSON.stringify({ action: "markAttendance", token: currentToken, course: course, month: calculatedMonth, startCol: calculatedStartCol, absentees: absenteesList })
         })
         .then(res => res.json())
         .then(res => {
             showLoading(false);
             if(res.success) { 
-                alert("Attendance Saved!"); 
+                alert("Attendance Saved Automatically!"); 
                 document.getElementById('students-list').innerHTML=''; 
                 document.getElementById('submit-btn').style.display='none'; 
             } else { 
